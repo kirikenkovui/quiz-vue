@@ -1,152 +1,242 @@
 <script setup>
-
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from "vue";
 import Question from "@/Question.vue";
-import he from 'he'
+import he from "he";
 
-const url = 'https://opentdb.com/api.php?amount=10&category=15&difficulty=easy&type=multiple';
+const questions = ref([]);
+const currentQuestionIndex = ref(0);
+const checkedAnswers = ref(false);
+const points = ref(0);
+const selectedCateg = ref("15");
+const amount = ref(10);
+const diff = ref("easy");
+const history = ref([]);
+function getUrl() {
+    return `https://opentdb.com/api.php?amount=${amount.value}&category=${selectedCateg.value}&difficulty=${diff.value}&type=multiple`;
+}
 
-const questions = ref([])
-const currentQuestionIndex = ref(0)
-const checkedAnswers = ref(false)
+function checkIfCorrect() {
+    questions.value.forEach((block) => {
+        if (block.selected_answer == block.correct_answer) {
+            points.value++;
+        }
+    });
+}
+
+function addToHistory() {
+    let allQuestions = [];
+    let answers = [];
+    questions.value.forEach((block) => {
+        allQuestions.push([block.question]);
+    });
+    questions.value.forEach((block) => {
+        answers.push([block.selected_answer]);
+    });
+    history.value.push([allQuestions, answers]);
+}
+
+function gen() {
+    addToHistory();
+    currentQuestionIndex.value = 0;
+    checkedAnswers.value = false;
+
+    fetch(getUrl())
+        .then((res) => res.json())
+        .then((json) => {
+            if (json.response_code === 0) {
+                questions.value = json.results.map((question) => {
+                    question.question = he.decode(question.question);
+                    question.answers = shuffle([
+                        question.correct_answer,
+                        ...question.incorrect_answers,
+                    ]);
+                    return question;
+                });
+            }
+        });
+}
 
 onMounted(() => {
-  fetch(url)
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.response_code === 0) {
-          questions.value = json.results.map((question) => {
-            question.question = he.decode(question.question)
-
-            question.answers = shuffle([
-              question.correct_answer,
-              ...question.incorrect_answers
-            ])
-
-            return question
-          })
-        }
-      })
-})
+    gen();
+});
 
 const currentQuestion = computed(() => {
-  return questions.value[currentQuestionIndex.value]
-})
+    return questions.value[currentQuestionIndex.value];
+});
 
 function shuffle(array) {
-  let currentIndex = array.length;
-
-  // While there remain elements to shuffle...
-  while (currentIndex !== 0) {
-
-    // Pick a remaining element...
-    let randomIndex = Math.floor(Math.random() * currentIndex);
-    currentIndex--;
-
-    // And swap it with the current element.
-    [array[currentIndex], array[randomIndex]] = [
-      array[randomIndex], array[currentIndex]];
-  }
-
-  return array
+    let currentIndex = array.length;
+    while (currentIndex !== 0) {
+        let randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [
+            array[randomIndex],
+            array[currentIndex],
+        ];
+    }
+    return array;
 }
 
 function checkAnswers() {
-  checkedAnswers.value = true
+    checkIfCorrect();
+    checkedAnswers.value = true;
 }
-
 </script>
 
 <template>
-  <h1>Quiz!</h1>
+    <h1>Quiz!</h1>
 
-  <main v-if="questions.length > 0">
-    <Question
-        :question="currentQuestion"
-        :checkedAnswers="checkedAnswers"
-        @selectedAnswer="(answer) => {
-          currentQuestion.selected_answer = answer;
-        }"
-    />
+    <main v-if="questions.length > 0">
+        <Question
+            :question="currentQuestion"
+            :checkedAnswers="checkedAnswers"
+            @selectedAnswer="
+                (answer) => {
+                    currentQuestion.selected_answer = answer;
+                }
+            "
+            @addPoint="points++"
+        />
 
-    <hr>
+        <hr />
 
-    <div class="buttons">
-      <button
-          @click="currentQuestionIndex--"
-          :disabled="currentQuestionIndex === 0"
-      >
-        Prev
-      </button>
+        <div class="buttons">
+            <button
+                @click="currentQuestionIndex--"
+                :disabled="currentQuestionIndex === 0"
+            >
+                Prev
+            </button>
 
-      <div class="individual-buttons">
-        <button
-            v-for="(question, index) in questions"
-            @click="currentQuestionIndex = index"
-            :disabled="currentQuestionIndex === index"
-            class="question-button"
-            :class="{
-              'selected': question.selected_answer,
-              'correct': checkedAnswers && question.selected_answer === question.correct_answer,
-              'incorrect': checkedAnswers && question.selected_answer !== question.correct_answer
-          }"
-        >
-          {{ index + 1 }}
-        </button>
-      </div>
+            <div class="individual-buttons">
+                <button
+                    v-for="(question, index) in questions"
+                    :key="index"
+                    @click="currentQuestionIndex = index"
+                    :disabled="currentQuestionIndex === index"
+                    class="question-button"
+                    :class="{
+                        selected: question.selected_answer,
+                        correct:
+                            checkedAnswers &&
+                            question.selected_answer ===
+                                question.correct_answer,
+                        incorrect:
+                            checkedAnswers &&
+                            question.selected_answer !==
+                                question.correct_answer,
+                    }"
+                >
+                    {{ index + 1 }}
+                </button>
+            </div>
 
-      <div>
-        <button
-            @click="currentQuestionIndex++"
-            :disabled="currentQuestionIndex === (questions.length - 1)"
-        >
-          Next
-        </button>
-        <button @click="checkAnswers()">
-          Check Answers
-        </button>
-      </div>
+            <div>
+                <button
+                    @click="currentQuestionIndex++"
+                    :disabled="currentQuestionIndex === questions.length - 1"
+                >
+                    Next
+                </button>
+                <button @click="checkAnswers()">Check Answers</button>
+            </div>
+        </div>
+    </main>
+
+    <hr />
+
+    <div id="answers-count">
+        <div>Points: {{ points }}</div>
     </div>
 
-  </main>
-
-  <hr>
-
-  <pre>
-    {{ questions }}
-  </pre>
+    <div id="select">
+        <button @click="gen">Generate new</button>
+        <div>
+            <label>Select category</label>
+            <select v-model="selectedCateg">
+                <option disabled value="">Please select one</option>
+                <option value="9">General Knowledge</option>
+                <option value="10">Entertainment: Books</option>
+                <option value="11">Entertainment: Film</option>
+                <option value="12">Entertainment: Music</option>
+                <option value="13">
+                    Entertainment: Musicals &amp; Theatres
+                </option>
+                <option value="14">Entertainment: Television</option>
+                <option value="15">Entertainment: Video Games</option>
+                <option value="16">Entertainment: Board Games</option>
+                <option value="17">Science &amp; Nature</option>
+                <option value="18">Science: Computers</option>
+                <option value="19">Science: Mathematics</option>
+                <option value="20">Mythology</option>
+                <option value="21">Sports</option>
+                <option value="22">Geography</option>
+                <option value="23">History</option>
+                <option value="24">Politics</option>
+                <option value="25">Art</option>
+                <option value="26">Celebrities</option>
+                <option value="27">Animals</option>
+                <option value="28">Vehicles</option>
+                <option value="29">Entertainment: Comics</option>
+                <option value="30">Science: Gadgets</option>
+                <option value="31">
+                    Entertainment: Japanese Anime &amp; Manga
+                </option>
+                <option value="32">
+                    Entertainment: Cartoon &amp; Animations
+                </option>
+            </select>
+        </div>
+        <div>
+            <label>Select amount</label>
+            <input v-model.number="amount" type="number" min="1" max="50" />
+        </div>
+        <div>
+            <label>Select difficulcy</label>
+            <select v-model="diff" name="trivia_difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+        </div>
+        <div>{{ history }}</div>
+        <pre>{{ questions }}</pre>
+    </div>
 </template>
 
 <style>
-
 .buttons {
-  display: flex;
-  justify-content: space-between;
+    display: flex;
+    justify-content: space-between;
 }
 
 .individual-buttons {
-  display: flex;
-  gap: 4px;
+    display: flex;
+    gap: 4px;
 }
 
 .selected {
-  background-color: cadetblue;
+    background-color: cadetblue;
 }
 
 .selected.correct {
-  background-color: greenyellow !important;
+    background-color: greenyellow !important;
 }
 
 .correct {
-  background-color: yellow;
+    background-color: yellow;
 }
 
 .selected.incorrect {
-  background-color: red;
+    background-color: red;
 }
 
 .question-button.incorrect {
-  background-color: red;
+    background-color: red;
 }
 
+#select {
+    display: flex;
+    flex-direction: column;
+}
 </style>
