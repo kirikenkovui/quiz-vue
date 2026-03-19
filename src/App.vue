@@ -11,6 +11,11 @@ const selectedCateg = ref("15");
 const amount = ref(10);
 const diff = ref("easy");
 const history = ref([]);
+
+const filteredHistory = computed(() => {
+    return history.value.filter((session) => session[0].length > 0);
+});
+
 function getUrl() {
     return `https://opentdb.com/api.php?amount=${amount.value}&category=${selectedCateg.value}&difficulty=${diff.value}&type=multiple`;
 }
@@ -199,7 +204,44 @@ function checkAnswers() {
                 <option value="hard">Hard</option>
             </select>
         </div>
-        <div>{{ history }}</div>
+        <div class="quiz-container">
+            <h1>Quiz History</h1>
+
+            <div v-if="filteredHistory.length === 0" class="empty-state">
+                No quiz history found.
+            </div>
+
+            <section
+                v-for="(session, sIndex) in filteredHistory"
+                :key="sIndex"
+                class="session-card"
+            >
+                <h2 class="session-title">Session #{{ sIndex + 1 }}</h2>
+
+                <div
+                    v-for="(questionData, qIndex) in session[0]"
+                    :key="qIndex"
+                    class="qa-block"
+                >
+                    <p class="question-text">
+                        <span class="label">Question:</span>
+                        {{ questionData[0] }}
+                    </p>
+
+                    <p class="answer-text">
+                        <span class="label">Your Answer:</span>
+                        <span
+                            :class="[
+                                'value',
+                                !session[1][qIndex][0] ? 'is-empty' : '',
+                            ]"
+                        >
+                            {{ session[1][qIndex][0] || "Skipped" }}
+                        </span>
+                    </p>
+                </div>
+            </section>
+        </div>
         <pre>{{ questions }}</pre>
     </div>
 </template>
@@ -238,5 +280,70 @@ function checkAnswers() {
 #select {
     display: flex;
     flex-direction: column;
+}
+
+.quiz-container {
+    max-width: 800px;
+    margin: 40px auto;
+    font-family: sans-serif;
+    color: #333;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #888;
+    border: 2px dashed #ddd;
+}
+
+.session-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.session-title {
+    margin: 0 0 20px 0;
+    color: #2c3e50;
+    border-left: 4px solid #42b983;
+    padding-left: 15px;
+}
+
+.qa-block {
+    padding: 15px 0;
+    border-bottom: 1px solid #f9f9f9;
+}
+
+.qa-block:last-child {
+    border-bottom: none;
+}
+
+.label {
+    font-weight: bold;
+    color: #666;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    margin-right: 8px;
+}
+
+.question-text {
+    margin: 0 0 10px 0;
+    font-size: 1.1em;
+}
+
+.answer-text {
+    margin: 0;
+}
+
+.value {
+    color: #34495e;
+}
+
+.is-empty {
+    color: #e74c3c;
+    font-style: italic;
 }
 </style>
