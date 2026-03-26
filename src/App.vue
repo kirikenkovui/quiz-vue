@@ -89,7 +89,7 @@ function checkAnswers() {
 </script>
 
 <template>
-    <h1>Quiz!</h1>
+    <h1 id="title">Quiz!</h1>
 
     <main v-if="questions.length > 0">
         <Question
@@ -109,6 +109,7 @@ function checkAnswers() {
             <button
                 @click="currentQuestionIndex--"
                 :disabled="currentQuestionIndex === 0"
+                class="check-buttons"
             >
                 Prev
             </button>
@@ -136,14 +137,17 @@ function checkAnswers() {
                 </button>
             </div>
 
-            <div>
+            <div class="right-buttons">
                 <button
                     @click="currentQuestionIndex++"
                     :disabled="currentQuestionIndex === questions.length - 1"
+                    class="next-button"
                 >
                     Next
                 </button>
-                <button @click="checkAnswers()">Check Answers</button>
+                <button @click="checkAnswers()" class="check-buttons">
+                    Check Answers
+                </button>
             </div>
         </div>
     </main>
@@ -154,8 +158,10 @@ function checkAnswers() {
         <div>Points: {{ points }}</div>
     </div>
 
+    <!--new quiz settings-->
     <div id="select">
         <button @click="gen">Generate new</button>
+
         <div>
             <label>Select category</label>
             <select v-model="selectedCateg">
@@ -204,6 +210,8 @@ function checkAnswers() {
                 <option value="hard">Hard</option>
             </select>
         </div>
+
+        <!--history-->
         <div class="quiz-container">
             <h1>Quiz History</h1>
 
@@ -242,19 +250,25 @@ function checkAnswers() {
                 </div>
             </section>
         </div>
+
         <pre>{{ questions }}</pre>
     </div>
 </template>
 
 <style>
-.buttons {
-    display: flex;
-    justify-content: space-between;
+html {
+    font-family: sans-serif;
 }
-
 .individual-buttons {
     display: flex;
     gap: 4px;
+}
+.right-buttons {
+    display: flex;
+    justify-content: space-between;
+}
+.right-buttons button {
+    margin-right: 20%;
 }
 
 .selected {
@@ -276,19 +290,28 @@ function checkAnswers() {
 .question-button.incorrect {
     background-color: red;
 }
-
-#select {
-    display: flex;
-    flex-direction: column;
+.question-button {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 3px;
 }
-
+.next-button {
+    background-color: greenyellow;
+    border-radius: 3px;
+    font-weight: 600;
+}
+.check-buttons {
+    background-color: rgb(220, 220, 220);
+    color: black;
+    font-weight: 600;
+    border-radius: 3px;
+}
 .quiz-container {
     max-width: 800px;
     margin: 40px auto;
     font-family: sans-serif;
     color: #333;
 }
-
 .empty-state {
     text-align: center;
     padding: 40px;
@@ -345,5 +368,22 @@ function checkAnswers() {
 .is-empty {
     color: #e74c3c;
     font-style: italic;
+}
+
+#select {
+    display: flex;
+    flex-direction: column;
+}
+#title {
+    font-size: 5rem;
+    text-align: center;
+    font-weight: bold;
+}
+.buttons {
+    display: flex;
+    justify-content: space-between;
+}
+.buttons button {
+    border: none;
 }
 </style>
