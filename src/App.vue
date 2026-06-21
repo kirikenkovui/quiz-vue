@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from "vue";
 import Question from "@/Question.vue";
 import he from "he";
 
+const showPre = ref(false);
+
 const questions = ref([]);
 const currentQuestionIndex = ref(0);
 const checkedAnswers = ref(false);
@@ -103,15 +105,13 @@ function checkAnswers() {
             @addPoint="points++"
         />
 
-        <hr />
-
         <div class="buttons">
             <button
                 @click="currentQuestionIndex--"
                 :disabled="currentQuestionIndex === 0"
                 class="check-buttons"
             >
-                Prev
+                <-
             </button>
 
             <div class="individual-buttons">
@@ -141,18 +141,16 @@ function checkAnswers() {
                 <button
                     @click="currentQuestionIndex++"
                     :disabled="currentQuestionIndex === questions.length - 1"
-                    class="next-button"
+                    class="check-buttons"
                 >
-                    Next
+                    ->
                 </button>
-                <button @click="checkAnswers()" class="check-buttons">
+                <button @click="checkAnswers()" class="check-button">
                     Check Answers
                 </button>
             </div>
         </div>
     </main>
-
-    <hr />
 
     <div id="answers-count">
         <div>Points: {{ points }}</div>
@@ -160,7 +158,7 @@ function checkAnswers() {
 
     <!--new quiz settings-->
     <div id="select">
-        <button @click="gen">Generate new</button>
+        <button class="generate-btn" @click="gen">Generate new</button>
 
         <div>
             <label>Select category</label>
@@ -226,7 +224,7 @@ function checkAnswers() {
             >
                 <h2 class="session-title">Session #{{ sIndex + 1 }}</h2>
 
-                <div
+                <div v-if="showSection"
                     v-for="(questionData, qIndex) in session[0]"
                     :key="qIndex"
                     class="qa-block"
@@ -250,14 +248,30 @@ function checkAnswers() {
                 </div>
             </section>
         </div>
-
-        <pre>{{ questions }}</pre>
+    </div>
+    <div class="pre-block">
+        <button class="show-btn" @click="showPre = !showPre">
+            {{ showPre ? "v" : ">" }}
+        </button>
+        <pre v-if="showPre">{{ questions }}</pre>
     </div>
 </template>
 
 <style>
 html {
     font-family: sans-serif;
+    width: 100%;
+}
+main {
+    width: 40%;
+    margin: 0 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    float: left;
+}
+h2 {
+    margin: 0;
 }
 .individual-buttons {
     display: flex;
@@ -265,10 +279,10 @@ html {
 }
 .right-buttons {
     display: flex;
-    justify-content: space-between;
+    margin-right: 3rem;
 }
 .right-buttons button {
-    margin-right: 20%;
+    margin: 0 1rem;
 }
 
 .selected {
@@ -287,6 +301,11 @@ html {
     background-color: red;
 }
 
+.show-btn {
+    border: none;
+    background-color: white;
+}
+
 .question-button.incorrect {
     background-color: red;
 }
@@ -295,7 +314,7 @@ html {
     height: 2rem;
     border-radius: 3px;
 }
-.next-button {
+.check-button {
     background-color: greenyellow;
     border-radius: 3px;
     font-weight: 600;
@@ -303,14 +322,18 @@ html {
 .check-buttons {
     background-color: rgb(220, 220, 220);
     color: black;
+    height: 2rem;
+    width: 2rem;
     font-weight: 600;
     border-radius: 3px;
+    margin: 0 1rem;
 }
 .quiz-container {
-    max-width: 800px;
-    margin: 40px auto;
+    /*max-width: 800px;*/
+    /*margin: 40px auto;*/
     font-family: sans-serif;
     color: #333;
+    /*float: right;*/
 }
 .empty-state {
     text-align: center;
@@ -369,6 +392,18 @@ html {
     color: #e74c3c;
     font-style: italic;
 }
+.buttons {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+}
+.buttons button {
+    border: none;
+}
+.generate-btn {
+    height: 2rem;
+    width: 6rem;
+}
 
 #select {
     display: flex;
@@ -379,11 +414,10 @@ html {
     text-align: center;
     font-weight: bold;
 }
-.buttons {
-    display: flex;
-    justify-content: space-between;
+#question {
+    text-align: center;
 }
-.buttons button {
-    border: none;
+.pre-block {
+    float: left;
 }
 </style>

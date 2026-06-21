@@ -22,15 +22,16 @@ const emit = defineEmits(["selectedAnswer", "addPoint"]);
             }"
             :disabled="checkedAnswers"
         >
-            <span>
-                <template v-if="index === 0"> A </template>
-                <template v-else-if="index === 1"> B </template>
-                <template v-else-if="index === 2"> C </template>
-                <template v-else> D </template>
-                )
-            </span>
-
-            {{ answer }}
+            <div>
+                <span>
+                    <template v-if="index === 0"> A </template>
+                    <template v-else-if="index === 1"> B </template>
+                    <template v-else-if="index === 2"> C </template>
+                    <template v-else> D </template>
+                    )
+                </span>
+                {{ answer }}
+            </div>
         </button>
     </div>
 </template>
@@ -44,9 +45,22 @@ h2 {
     display: flex;
     flex-direction: column;
     max-width: 400px;
-    height: 120px;
-    gap: 8px;
-    margin-bottom: 30px;
+    height: auto;
+    width: 60%;
+    margin: 2rem 0;
+}
+.answers button {
+    text-align: start;
+    border: none;
+    background-color: rgb(170, 170, 170);
+    border-radius: 5px;
+    width: 100%;
+    height: 100%;
+    font-size: 1.5rem;
+    margin: 0.3rem 0;
+}
+.answers div {
+    text-align: center;
 }
 .selected {
     background-color: yellow;
@@ -58,16 +72,10 @@ h2 {
 .correct .selected {
     color: yellow;
 }
-.answers button {
-    text-align: start;
-    border: none;
-    background-color: rgb(170, 170, 170);
-    border-radius: 5px;
-    width: 100%;
-    height: 100%;
-    font-size: 1.5rem;
-}
 #question {
-    font-size: 2rem;
+    font-size: 1.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 </style>
