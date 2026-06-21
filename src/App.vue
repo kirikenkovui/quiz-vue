@@ -4,6 +4,7 @@ import Question from "@/Question.vue";
 import he from "he";
 
 const showPre = ref(false);
+const showHistory = ref([]);
 
 const questions = ref([]);
 const currentQuestionIndex = ref(0);
@@ -40,6 +41,7 @@ function addToHistory() {
         answers.push([block.selected_answer]);
     });
     history.value.push([allQuestions, answers]);
+    showHistory.value.push({ showSection: false });
 }
 
 function gen() {
@@ -92,163 +94,182 @@ function checkAnswers() {
 
 <template>
     <h1 id="title">Quiz!</h1>
+    <div class="all">
+        <div class="left-section">
+            <main v-if="questions.length > 0">
+                <Question
+                    :question="currentQuestion"
+                    :checkedAnswers="checkedAnswers"
+                    @selectedAnswer="
+                        (answer) => {
+                            currentQuestion.selected_answer = answer;
+                        }
+                    "
+                    @addPoint="points++"
+                />
 
-    <main v-if="questions.length > 0">
-        <Question
-            :question="currentQuestion"
-            :checkedAnswers="checkedAnswers"
-            @selectedAnswer="
-                (answer) => {
-                    currentQuestion.selected_answer = answer;
-                }
-            "
-            @addPoint="points++"
-        />
+                <div class="buttons">
+                    <button
+                        @click="currentQuestionIndex--"
+                        :disabled="currentQuestionIndex === 0"
+                        class="check-buttons"
+                    >
+                        <-
+                    </button>
 
-        <div class="buttons">
-            <button
-                @click="currentQuestionIndex--"
-                :disabled="currentQuestionIndex === 0"
-                class="check-buttons"
-            >
-                <-
-            </button>
-
-            <div class="individual-buttons">
-                <button
-                    v-for="(question, index) in questions"
-                    :key="index"
-                    @click="currentQuestionIndex = index"
-                    :disabled="currentQuestionIndex === index"
-                    class="question-button"
-                    :class="{
-                        selected: question.selected_answer,
-                        correct:
-                            checkedAnswers &&
-                            question.selected_answer ===
-                                question.correct_answer,
-                        incorrect:
-                            checkedAnswers &&
-                            question.selected_answer !==
-                                question.correct_answer,
-                    }"
-                >
-                    {{ index + 1 }}
-                </button>
-            </div>
-
-            <div class="right-buttons">
-                <button
-                    @click="currentQuestionIndex++"
-                    :disabled="currentQuestionIndex === questions.length - 1"
-                    class="check-buttons"
-                >
-                    ->
-                </button>
-                <button @click="checkAnswers()" class="check-button">
-                    Check Answers
-                </button>
-            </div>
-        </div>
-    </main>
-
-    <div id="answers-count">
-        <div>Points: {{ points }}</div>
-    </div>
-
-    <!--new quiz settings-->
-    <div id="select">
-        <button class="generate-btn" @click="gen">Generate new</button>
-
-        <div>
-            <label>Select category</label>
-            <select v-model="selectedCateg">
-                <option disabled value="">Please select one</option>
-                <option value="9">General Knowledge</option>
-                <option value="10">Entertainment: Books</option>
-                <option value="11">Entertainment: Film</option>
-                <option value="12">Entertainment: Music</option>
-                <option value="13">
-                    Entertainment: Musicals &amp; Theatres
-                </option>
-                <option value="14">Entertainment: Television</option>
-                <option value="15">Entertainment: Video Games</option>
-                <option value="16">Entertainment: Board Games</option>
-                <option value="17">Science &amp; Nature</option>
-                <option value="18">Science: Computers</option>
-                <option value="19">Science: Mathematics</option>
-                <option value="20">Mythology</option>
-                <option value="21">Sports</option>
-                <option value="22">Geography</option>
-                <option value="23">History</option>
-                <option value="24">Politics</option>
-                <option value="25">Art</option>
-                <option value="26">Celebrities</option>
-                <option value="27">Animals</option>
-                <option value="28">Vehicles</option>
-                <option value="29">Entertainment: Comics</option>
-                <option value="30">Science: Gadgets</option>
-                <option value="31">
-                    Entertainment: Japanese Anime &amp; Manga
-                </option>
-                <option value="32">
-                    Entertainment: Cartoon &amp; Animations
-                </option>
-            </select>
-        </div>
-        <div>
-            <label>Select amount</label>
-            <input v-model.number="amount" type="number" min="1" max="50" />
-        </div>
-        <div>
-            <label>Select difficulcy</label>
-            <select v-model="diff" name="trivia_difficulty">
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-            </select>
-        </div>
-
-        <!--history-->
-        <div class="quiz-container">
-            <h1>Quiz History</h1>
-
-            <div v-if="filteredHistory.length === 0" class="empty-state">
-                No quiz history found.
-            </div>
-
-            <section
-                v-for="(session, sIndex) in filteredHistory"
-                :key="sIndex"
-                class="session-card"
-            >
-                <h2 class="session-title">Session #{{ sIndex + 1 }}</h2>
-
-                <div v-if="showSection"
-                    v-for="(questionData, qIndex) in session[0]"
-                    :key="qIndex"
-                    class="qa-block"
-                >
-                    <p class="question-text">
-                        <span class="label">Question:</span>
-                        {{ questionData[0] }}
-                    </p>
-
-                    <p class="answer-text">
-                        <span class="label">Your Answer:</span>
-                        <span
-                            :class="[
-                                'value',
-                                !session[1][qIndex][0] ? 'is-empty' : '',
-                            ]"
+                    <div class="individual-buttons">
+                        <button
+                            v-for="(question, index) in questions"
+                            :key="index"
+                            @click="currentQuestionIndex = index"
+                            :disabled="currentQuestionIndex === index"
+                            class="question-button"
+                            :class="{
+                                selected: question.selected_answer,
+                                correct:
+                                    checkedAnswers &&
+                                    question.selected_answer ===
+                                        question.correct_answer,
+                                incorrect:
+                                    checkedAnswers &&
+                                    question.selected_answer !==
+                                        question.correct_answer,
+                            }"
                         >
-                            {{ session[1][qIndex][0] || "Skipped" }}
-                        </span>
-                    </p>
+                            {{ index + 1 }}
+                        </button>
+                    </div>
+
+                    <div class="right-buttons">
+                        <button
+                            @click="currentQuestionIndex++"
+                            :disabled="
+                                currentQuestionIndex === questions.length - 1
+                            "
+                            class="check-buttons"
+                        >
+                            ->
+                        </button>
+                        <button @click="checkAnswers()" class="check-button">
+                            Check Answers
+                        </button>
+                    </div>
                 </div>
-            </section>
+
+                <div v-if="checkedAnswers" id="answers-count">
+                    <div>Points: {{ points }}</div>
+                </div>
+            </main>
+
+            <!--history-->
+            <div class="quiz-container">
+                <h1 style="text-align: center; margin-top: 2rem">
+                    Quiz History
+                </h1>
+
+                <div v-if="filteredHistory.length === 0" class="empty-state">
+                    No quiz history found.
+                </div>
+
+                <section
+                    v-for="(session, sIndex) in filteredHistory"
+                    :key="sIndex"
+                    class="session-card"
+                >
+                    <h2 class="session-title">Session #{{ sIndex + 1 }}</h2>
+
+                    <button
+                        @click="
+                            showHistory[sIndex].showSection =
+                                !showHistory[sIndex].showSection
+                        "
+                        class="show-btn"
+                    >
+                        {{ showHistory[sIndex].showSection ? "v" : ">" }}
+                    </button>
+
+                    <div
+                        v-if="showHistory[sIndex].showSection"
+                        v-for="(questionData, qIndex) in session[0]"
+                        :key="qIndex"
+                        class="qa-block"
+                    >
+                        <p class="question-text">
+                            <span class="label">Question:</span>
+                            {{ questionData[0] }}
+                        </p>
+
+                        <p class="answer-text">
+                            <span class="label">Your Answer:</span>
+                            <span
+                                :class="[
+                                    'value',
+                                    !session[1][qIndex][0] ? 'is-empty' : '',
+                                ]"
+                            >
+                                {{ session[1][qIndex][0] || "Skipped" }}
+                            </span>
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!--new quiz settings-->
+        <div id="select">
+            <button class="generate-btn" @click="gen">Generate new</button>
+
+            <div>
+                <label>Select category</label>
+                <select v-model="selectedCateg">
+                    <option disabled value="">Please select one</option>
+                    <option value="9">General Knowledge</option>
+                    <option value="10">Entertainment: Books</option>
+                    <option value="11">Entertainment: Film</option>
+                    <option value="12">Entertainment: Music</option>
+                    <option value="13">
+                        Entertainment: Musicals &amp; Theatres
+                    </option>
+                    <option value="14">Entertainment: Television</option>
+                    <option value="15">Entertainment: Video Games</option>
+                    <option value="16">Entertainment: Board Games</option>
+                    <option value="17">Science &amp; Nature</option>
+                    <option value="18">Science: Computers</option>
+                    <option value="19">Science: Mathematics</option>
+                    <option value="20">Mythology</option>
+                    <option value="21">Sports</option>
+                    <option value="22">Geography</option>
+                    <option value="23">History</option>
+                    <option value="24">Politics</option>
+                    <option value="25">Art</option>
+                    <option value="26">Celebrities</option>
+                    <option value="27">Animals</option>
+                    <option value="28">Vehicles</option>
+                    <option value="29">Entertainment: Comics</option>
+                    <option value="30">Science: Gadgets</option>
+                    <option value="31">
+                        Entertainment: Japanese Anime &amp; Manga
+                    </option>
+                    <option value="32">
+                        Entertainment: Cartoon &amp; Animations
+                    </option>
+                </select>
+            </div>
+            <div>
+                <label>Select amount</label>
+                <input v-model.number="amount" type="number" min="1" max="50" />
+            </div>
+            <div>
+                <label>Select difficulcy</label>
+                <select v-model="diff" name="trivia_difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
         </div>
     </div>
+
     <div class="pre-block">
         <button class="show-btn" @click="showPre = !showPre">
             {{ showPre ? "v" : ">" }}
@@ -263,15 +284,25 @@ html {
     width: 100%;
 }
 main {
-    width: 40%;
-    margin: 0 3rem;
+    width: 80%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    float: left;
+    /*float: left;*/
 }
 h2 {
     margin: 0;
+}
+.all {
+    display: flex;
+    justify-content: space-around;
+}
+.left-section {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 60%;
+    flex-direction: column;
 }
 .individual-buttons {
     display: flex;
@@ -329,11 +360,9 @@ h2 {
     margin: 0 1rem;
 }
 .quiz-container {
-    /*max-width: 800px;*/
-    /*margin: 40px auto;*/
+    width: 80%;
     font-family: sans-serif;
     color: #333;
-    /*float: right;*/
 }
 .empty-state {
     text-align: center;
@@ -404,6 +433,9 @@ h2 {
     height: 2rem;
     width: 6rem;
 }
+.pre-block {
+    float: left;
+}
 
 #select {
     display: flex;
@@ -417,7 +449,11 @@ h2 {
 #question {
     text-align: center;
 }
-.pre-block {
-    float: left;
+#answers-count {
+    font-weight: 700;
+    background-color: rgb(220, 220, 220);
+    padding: 0.5rem;
+    margin-top: 0.3rem;
+    border-radius: 0.4rem;
 }
 </style>

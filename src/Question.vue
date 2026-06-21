@@ -44,9 +44,8 @@ h2 {
 .answers {
     display: flex;
     flex-direction: column;
-    max-width: 400px;
     height: auto;
-    width: 60%;
+    width: 80%;
     margin: 2rem 0;
 }
 .answers button {
