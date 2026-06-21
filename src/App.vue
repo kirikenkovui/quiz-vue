@@ -217,11 +217,9 @@ function checkAnswers() {
 
         <!--new quiz settings-->
         <div id="select">
-            <button class="generate-btn" @click="gen">Generate new</button>
-
             <div>
-                <label>Select category</label>
-                <select v-model="selectedCateg">
+                <label>Category:</label>
+                <select class="select" v-model="selectedCateg">
                     <option disabled value="">Please select one</option>
                     <option value="9">General Knowledge</option>
                     <option value="10">Entertainment: Books</option>
@@ -255,17 +253,30 @@ function checkAnswers() {
                     </option>
                 </select>
             </div>
+
             <div>
-                <label>Select amount</label>
-                <input v-model.number="amount" type="number" min="1" max="50" />
+                <label>Amount:</label>
+                <input
+                    class="select"
+                    v-model.number="amount"
+                    type="number"
+                    min="1"
+                    max="50"
+                />
             </div>
+
             <div>
-                <label>Select difficulcy</label>
-                <select v-model="diff" name="trivia_difficulty">
+                <label>Difficulcy:</label>
+                <select class="select" v-model="diff" name="trivia_difficulty">
                     <option value="easy">Easy</option>
                     <option value="medium">Medium</option>
                     <option value="hard">Hard</option>
                 </select>
+            </div>
+            <div class="button">
+                <button class="check-button generate-btn" @click="gen">
+                    Generate new
+                </button>
             </div>
         </div>
     </div>
@@ -289,6 +300,10 @@ main {
     flex-direction: column;
     align-items: center;
     /*float: left;*/
+}
+h1 {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
 }
 h2 {
     margin: 0;
@@ -432,6 +447,7 @@ h2 {
 .generate-btn {
     height: 2rem;
     width: 6rem;
+    border: none;
 }
 .pre-block {
     float: left;
@@ -440,7 +456,23 @@ h2 {
 #select {
     display: flex;
     flex-direction: column;
+    width: 30%;
+    font-size: 1.3rem;
 }
+#select .button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.select {
+    border: none;
+    background-color: rgb(220, 220, 220);
+    padding: 0.3rem;
+    border-radius: 0.3rem;
+    margin-left: 0.5rem;
+}
+
 #title {
     font-size: 5rem;
     text-align: center;
